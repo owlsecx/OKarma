@@ -1,60 +1,149 @@
-# 🦉 OKarma
+<h1 align="center">🦉 OKarma</h1>
+
+<p align="center"><b>Evil-Twin / KARMA Analyzer</b><br/>
+rogue APs · evil twins · probe-leak (PNL) · client exposure · grade</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0c10?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Category-Wireless%20/%20RF-blue?style=flat-square"/>
-  <img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Part%20of-OwlSec%20Toolkit-7b5ea7?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Version-1.0-cyan?style=flat-square"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-OWireless-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Go-1.22%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
-> **OKarma** — Evil-Twin/KARMA Analyzer ║
+<p align="center">
+  <a href="https://github.com/owlsecx/OKarma/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://owlsec.org"><b>owlsec.org</b></a>
+</p>
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY** — Use only on systems you own or have explicit written permission to test. Unauthorised use is illegal.
+> ⚠️ **AUTHORISED USE ONLY** — Analyse only wireless captures from environments you own or have written authorisation to test. Unauthorised use is illegal.
 
 ---
 
 ## 📌 Overview
 
-OKarma is an offline-first OwlSec tool for Evil-Twin/KARMA Analyzer. It provides an interactive cyan terminal UI and a full CLI with multi-format export (TXT, Markdown, JSON, CSV, SARIF), designed for authorized security work on Linux.
+> 🔓 **OKarma is fully open source.** The complete source code is published in
+> this repository under the GNU GPL-3.0. Nothing is hidden: read it, build it, audit it.
+
+OKarma is an offline evil-twin / karma analyzer written in Go. Evil twins and probe leaks are how clients get lured, and a pcap of beacons and probes is the evidence. I wanted one offline analyzer that groups rogue responders by SSID, maps the Preferred Network List, scores how lureable each client is, and exports a graded report with ATT&CK tags. Reports export as txt, Markdown, JSON, CSV or SARIF where applicable, and everything runs as one static binary with no third-party modules.
+
+---
+
+## 💭 Why I built this
+
+Evil twins and probe leaks are how clients get lured, and a pcap of beacons and probes is the evidence. I wanted one offline analyzer that groups rogue responders by SSID, maps the Preferred Network List, scores how lureable each client is, and exports a graded report with ATT&CK tags. That is OKarma.
+
+— Khaled.s.Haddad
 
 ---
 
 ## ✨ Features
 
-- Analyze Evil-Twin / KARMA style wireless lure behavior offline
-- Ingest pcap evidence and probe-map related activity
-- Watchlist support for known SSIDs/BSSIDs of interest
-- Highlight association lure patterns and client targeting
-- Howto and self-test modes for lab training
-- Export findings via format/output flags
+- **Evil-twin / rogue AP** detection grouped by SSID and security tier
+- **Probe-leak (PNL)** mapping of directed client probes
+- **Client exposure score** — how lureable each client is
+- Watchlist and probe-map export; graded report with ATT&CK tags
+- txt / md / json / csv / SARIF export; synthetic demo and self-test
+- Standard library only — one static binary, fully offline
 
 ---
 
 ## ⚙️ Requirements
 
 - **Linux**
-- **Go 1.21+** (stdlib only; `CGO_ENABLED=0`)
+- From source: Go 1.22 or newer (standard library only)
+
+---
+
+## 📥 Install / Download
+
+**Prebuilt Linux x86-64 binary** — download `OKarma` from the
+[v1.0 release](https://github.com/owlsecx/OKarma/releases/tag/v1.0):
+
+```bash
+chmod +x OKarma
+./OKarma
+```
+
+**From source:**
+
+```bash
+git clone https://github.com/owlsecx/OKarma.git
+cd OKarma
+go build -o OKarma .
+./OKarma
+# or install it into your Go bin directory:
+go install github.com/owlsecx/OKarma@latest
+```
 
 ---
 
 ## 🚀 Usage
 
 ```bash
-go build -ldflags="-s -w" -o OKarma OKarma.go
-./OKarma --help
-./OKarma --input capture.pcap
-./OKarma --pcap capture.pcap --watchlist ssids.txt
-./OKarma --input capture.pcap --probemap --format json
+# analyse a capture
+OKarma --input capture.pcap --format sarif --output ap.sarif
+
+# a probe-heavy capture, markdown out
+OKarma --input probes.pcapng --format md
+
+# synthetic walkthrough, no capture needed
+OKarma --demo --format json
 ```
+
+Run `OKarma` with no flags for the interactive menu. `--help` lists every flag.
+
+---
+
+## 🗂️ Project layout
+
+```
+main.go        flags, entry point and usage
+ui.go          colours, banner, prompts and tables
+report.go      finding model, grading, how-to and txt/md/json/csv/sarif export
+util.go        stats, file I/O and formatting helpers
+reader.go      byte reader and hex-dump input
+capture.go     pcap / pcapng loading
+radiotap.go    radiotap header parsing
+dot11.go       802.11 frame and information-element parsing
+rsn.go         RSN / WPA security elements
+eapol.go       EAPOL key-frame and PMKID parsing
+channel.go     frequency / channel / band helpers
+mac.go         MAC formatting and OUI vendor lookup
+craft.go       synthetic frame crafting (demo / tests)
+karma.go       evil-twin / rogue-AP detection, probe leaks and client exposure
+karma_lab.go   synthetic capture generation
+tui.go         interactive menu, views and exports
+selftest.go    built-in self-tests
+```
+
+---
+
+## 🔍 Transparency
+
+OKarma is fully open source: the complete code is in this repository, so you can
+read exactly what it does. **No telemetry, no analytics, no licence check-in.**
+It uses only the Go standard library. Verify it yourself — read the source.
+
+Release signing, GPL compliance and vulnerability reporting:
+[**TRUST.md**](https://github.com/owlsecx/owl-os/blob/main/TRUST.md)
+
+---
+
+## 🤝 Feedback
+
+Found a bug or have an idea? Open an
+[issue](https://github.com/owlsecx/OKarma/issues). Pull requests are welcome.
 
 ---
 
 ## 📦 Part of OwlSec Toolkit
 
-This tool is part of the **OwlSec** suite — a collection of 275+ security and privacy tools.
+OKarma is part of the **OwlSec Toolkit**: 275+ original security and privacy
+tools, shipped in [Owl OS](https://github.com/owlsecx/owl-os).
 
 🔗 [owlsec.org](https://owlsec.org)
 
@@ -62,8 +151,6 @@ This tool is part of the **OwlSec** suite — a collection of 275+ security and 
 
 ## ©️ License
 
-**GNU General Public License v3.0** — © 2026 Owlsec LLC
+© 2026 Khaled.s.Haddad / Owlsec LLC
 
-This tool is free software: its full source code is published in this repository and you may study, modify and redistribute it under the GPL-3.0.
-
-> Other OwlSec tools are separate, independent programs under their own terms; many remain proprietary.
+Released under the [GNU General Public License v3.0](LICENSE).
