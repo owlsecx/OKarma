@@ -87,7 +87,7 @@ func runSelfTest() int {
 	check("hookHowto returns sections", len(hookHowto()) > 0)
 	check("hookActions returns menu actions", len(hookActions()) > 0)
 
-	// v1.1 — beacon capture, evil-twin, downgrade, exports.
+	// Beacon capture, evil-twin, downgrade, exports.
 	cf, _ := parseCaptureBytes(kaSynthCapture())
 	res := kaAnalyzeCap(cf, "selftest")
 	check("beacons captured into APs", res.Beacons > 0 && len(res.APs) >= 2)

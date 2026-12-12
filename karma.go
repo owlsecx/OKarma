@@ -30,7 +30,7 @@ type kaClient struct {
 	Probes     int
 }
 
-// kaAP is a beaconing access point observed in the capture (v1.1). Beacons
+// kaAP is a beaconing access point observed in the capture. Beacons
 // carry the real channel + security advertisement, which is what evil-twin and
 // WPA3/PMF-downgrade detection compare across BSSIDs sharing one SSID.
 type kaAP struct {
@@ -64,7 +64,7 @@ type kaResult struct {
 	Target     string
 	Responders map[string]*kaResponder
 	Clients    map[string]*kaClient
-	APs        map[string]*kaAP // v1.1: BSSID -> beaconing AP
+	APs        map[string]*kaAP // BSSID -> beaconing AP
 	Frames     int
 	ProbeReq   int
 	ProbeResp  int
@@ -124,7 +124,7 @@ func kaAnalyzeCap(cf *capFile, target string) *kaResult {
 }
 
 // kaRecordBeacon captures a beaconing AP's advertised SSID, channel and
-// security (incl. PMF/WPA3) for evil-twin and downgrade comparison (v1.1).
+// security (incl. PMF/WPA3) for evil-twin and downgrade comparison.
 func kaRecordBeacon(res *kaResult, f *dot11Frame) {
 	ssid, ch, sec, hidden := parseBeaconLike(f)
 	if hidden || ssid == "" {
@@ -151,7 +151,7 @@ func kaRecordBeacon(res *kaResult, f *dot11Frame) {
 	}
 }
 
-// kaBySSID groups beaconing APs by SSID (v1.1 evil-twin / downgrade core).
+// kaBySSID groups beaconing APs by SSID (evil-twin / downgrade core).
 func kaBySSID(res *kaResult) map[string][]*kaAP {
 	groups := map[string][]*kaAP{}
 	for _, ap := range res.APs {
@@ -245,7 +245,7 @@ func kaBuildReport(res *kaResult) *Report {
 	rep.Summary["High-exposure Clients"] = strconv.Itoa(highExp)
 	rep.Summary["Beaconing APs"] = strconv.Itoa(len(res.APs))
 
-	// v1.1 — evil-twin by duplicate SSID + PMF/WPA3 downgrade.
+	// Evil-twin by duplicate SSID + PMF/WPA3 downgrade.
 	twins := 0
 	for _, g := range kaEvilTwins(res) {
 		twins++
@@ -326,7 +326,7 @@ func kaKeys(m map[string]bool) []string {
 	return out
 }
 
-// ---- v1.1 exports ----------------------------------------------------------
+// ---- exports ---------------------------------------------------------------
 
 // kaWatchlist builds a defender watchlist of suspicious BSSIDs (KARMA / multi-
 // SSID responders, evil-twins, downgrade twins) with the reason for each.

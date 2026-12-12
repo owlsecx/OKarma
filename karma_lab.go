@@ -23,7 +23,7 @@ func kaSynthCapture() []byte {
 	for _, cl := range clients {
 		frames = append(frames, craftProbeResp(legit, cl, "CorpNet", 6, true))
 	}
-	// v1.1: a real WPA3/PMF-required CorpNet beacon, plus a rogue twin that
+	// A real WPA3/PMF-required CorpNet beacon, plus a rogue twin that
 	// beacons the same SSID on another channel with only WPA2 (downgrade).
 	rogue := []byte{0x02, 0xca, 0xfe, 0xba, 0xbe, 0x02}
 	for i := 0; i < 3; i++ {

@@ -26,7 +26,7 @@ const TAGLINE = "Evil-Twin/KARMA Analyzer"
 
 const SUBLINE = "Beacons · Probe responses · KARMA · RSN/WPA · EAPOL · Rogue-AP detection"
 
-const VERSION = "3.1.0"
+const VERSION = "1.0"
 
 const CATEGORY = "OWireless"
 

@@ -277,7 +277,7 @@ func kaHowto() []howSection {
 			"View client→SSID probe map", "Export watchlist (CSV)",
 			"Export probe map (CSV)", "Show last report", "Export report",
 		})},
-		{"v1.1 FEATURES & FLAGS", []string{
+		{"FEATURES & FLAGS", []string{
 			"- Evil-twin by duplicate SSID: beacons grouped by SSID; >1 BSSID = twin.",
 			"- WPA3/PMF downgrade: same SSID offered at a weaker tier flags CRITICAL.",
 			"- --watchlist out.csv  export suspicious BSSIDs (bssid,vendor,reason).",
