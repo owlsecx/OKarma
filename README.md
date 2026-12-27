@@ -9,11 +9,11 @@ rogue APs · evil twins · probe-leak (PNL) · client exposure · grade</p>
   <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000" alt="License GPL-3.0-only"/>
   <img src="https://img.shields.io/badge/Go-1.22%2B-0a0a0a?style=flat-square&labelColor=b30000" alt="Go 1.22+"/>
   <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000" alt="OwlSec Toolkit"/>
-  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000" alt="Version 1.0"/>
+  <img src="https://img.shields.io/badge/Version-2.0.0-0a0a0a?style=flat-square&labelColor=b30000" alt="Version 2.0.0"/>
 </p>
 
 <p align="center">
-  <a href="https://github.com/owlsecx/OKarma/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://github.com/owlsecx/OKarma/releases/tag/v2.0.0"><b>⬇️ Download v2.0.0</b></a> ·
   <a href="https://owlsec.org"><b>owlsec.org</b></a>
 </p>
 
@@ -47,6 +47,10 @@ Evil twins and probe leaks are how clients get lured, and a pcap of beacons and 
 - **Client exposure score** — how lureable each client is
 - Watchlist and probe-map export; graded report with ATT&CK tags
 - txt / md / json / csv / SARIF export; synthetic demo and self-test
+- **Batch mode** — `--batch DIR` analyses every capture in a folder into one
+  aggregate posture table, with optional per-file reports via `--output DIR`
+- **CI severity gate** — `--fail-on critical|high|medium|low` exits non-zero when any
+  finding reaches that severity, to block a pipeline on a rogue-AP capture
 - Standard library only — one static binary, fully offline
 
 ---
@@ -61,7 +65,7 @@ Evil twins and probe leaks are how clients get lured, and a pcap of beacons and 
 ## 📥 Install / Download
 
 **Prebuilt Linux x86-64 binary** — download `OKarma` from the
-[v1.0 release](https://github.com/owlsecx/OKarma/releases/tag/v1.0):
+[v2.0.0 release](https://github.com/owlsecx/OKarma/releases/tag/v2.0.0):
 
 ```bash
 chmod +x OKarma
@@ -92,6 +96,12 @@ OKarma --input probes.pcapng --format md
 
 # synthetic walkthrough, no capture needed
 OKarma --demo --format json
+
+# analyse every capture in a directory into one posture table
+OKarma --batch ./captures
+
+# CI gate: exit non-zero if any finding is HIGH or worse
+OKarma --input capture.pcap --fail-on high
 ```
 
 Run `OKarma` with no flags for the interactive menu. `--help` lists every flag.

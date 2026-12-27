@@ -26,7 +26,7 @@ const TAGLINE = "Evil-Twin/KARMA Analyzer"
 
 const SUBLINE = "Beacons · Probe responses · KARMA · RSN/WPA · EAPOL · Rogue-AP detection"
 
-const VERSION = "1.0"
+const VERSION = "2.0.0"
 
 const CATEGORY = "OWireless"
 
@@ -102,6 +102,8 @@ func printUsage() {
 	fmt.Println("      --input FILE      Input capture/log file (alias: --pcap)")
 	fmt.Println("      --format FMT      Output format: txt|md|json|csv|sarif (default txt)")
 	fmt.Println("      --output FILE     Write report to FILE instead of stdout")
+	fmt.Println("      --batch DIR       Analyze every capture in a directory (aggregate table)")
+	fmt.Println("      --fail-on SEV     CI gate: exit 2 if any finding >= critical|high|medium|low")
 	fmt.Println("      --no-color        Disable ANSI colors")
 	fmt.Println("      --selftest        Run built-in self-tests and exit")
 	if hookUsageExtra != nil {
@@ -137,6 +139,8 @@ func main() {
 	fs.BoolVar(&flagNoColor, "no-color", false, "disable colors")
 	var selftest bool
 	fs.BoolVar(&selftest, "selftest", false, "run built-in self-tests and exit")
+	fs.StringVar(&flagBatch, "batch", "", "analyze every capture in a directory")
+	fs.StringVar(&flagFailOn, "fail-on", "", "CI gate: exit 2 if any finding >= critical|high|medium|low")
 	if hookRegisterFlags != nil {
 		hookRegisterFlags(fs)
 	}
@@ -153,6 +157,10 @@ func main() {
 		noColor = true
 	}
 	flagFormat = chooseFormat(flagFormat)
+	if failRank(flagFailOn) < 0 {
+		errMsg("--fail-on must be one of: critical|high|medium|low|none")
+		os.Exit(2)
+	}
 
 	switch {
 	case showHelp || showHelpS:
@@ -176,6 +184,8 @@ func main() {
 		}
 		writeOrShow(rep, flagFormat, flagOutput)
 		return
+	case flagBatch != "":
+		os.Exit(runBatch(flagBatch, flagFormat, flagOutput, flagFailOn))
 	case flagInput != "":
 		rep, err := hookAnalyze(flagInput)
 		if err != nil {
@@ -186,6 +196,10 @@ func main() {
 		rep.sortFindings()
 		lastReport = rep
 		writeOrShow(rep, flagFormat, flagOutput)
+		if code := gateExit(rep, flagFailOn); code != 0 {
+			warnMsg("--fail-on " + flagFailOn + ": threshold met — exiting non-zero for CI.")
+			os.Exit(code)
+		}
 		return
 	}
 
